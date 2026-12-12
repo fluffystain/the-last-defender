@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#0e121a" />
+  <meta name="description" content="The Last Defender – a WebXR survival defence game for Meta Quest 3. Block, deflect and survive." />
+  <title>The Last Defender – VR</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./src/ui/style.css" />
+  <!-- Three.js is loaded from a pinned CDN build so the site runs on GitHub Pages with no build step.
+       (`npm run build` bundles the npm copy instead – see README.) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <section id="overlay" aria-live="polite">
+    <div class="card">
+      <h1>The Last Defender</h1>
+      <p class="tagline">Block. Deflect. Survive.</p>
+
+      <p id="status" class="status">Loading…</p>
+
+      <div class="buttons">
+        <button id="enter-vr" class="primary" disabled>Enter VR</button>
+        <button id="desktop" disabled>Desktop test mode</button>
+      </div>
+
+      <div class="safety">
+        <strong>Safety first.</strong> Clear the space around you before entering VR. This is a stationary game –
+        you never need to step backwards, run or jump. Use controlled movements, wear the wrist straps and take
+        regular breaks. Keep your Meta Quest Guardian boundary enabled.
+      </div>
+
+      <details>
+        <summary>Controls</summary>
+        <p><b>VR:</b> your weapon is in your dominant hand and your shield in the other – nothing to hold down.
+          Point and pull the trigger to use menus. Press <b>B</b> or <b>Y</b> (or click a thumbstick) to pause.</p>
+        <p><b>Desktop test mode:</b> mouse moves the weapon (move briskly to swing), right mouse or Space raises the
+          shield, C ducks, Z / X lean, arrow keys or Q / E look around, Esc pauses, <kbd>`</kbd> toggles the debug
+          overlay, H swaps hands.</p>
+      </details>
+      <p class="footer">All graphics and sounds are generated procedurally. PG-rated: no blood or gore.</p>
+    </div>
+  </section>
+
+  <noscript>The Last Defender needs JavaScript enabled.</noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

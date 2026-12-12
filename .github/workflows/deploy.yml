@@ -1,0 +1,55 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The unit tests need no dependencies.
+      - name: Run tests
+        run: node --test tests/*.test.js
+
+      # The game runs directly from source (Three.js comes from a pinned CDN via the
+      # import map in index.html), so the published site is a plain copy of the files.
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r index.html src assets .nojekyll _site/
+
+      - name: Check every relative asset path exists
+        run: node tests/check-paths.mjs _site
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

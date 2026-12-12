@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Smoke test – The Last Defender</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="../../src/ui/style.css" />
+  <!-- Same page as the real index.html, but 'three' maps to the local smoke-test stand-in -->
+  <script type="importmap">{ "imports": { "three": "./three-stub.js" } }</script>
+</head>
+<body>
+  <div id="app"></div>
+  <section id="overlay"><div class="card">
+    <p id="status"></p>
+    <button id="enter-vr" disabled>Enter VR</button>
+    <button id="desktop" disabled>Desktop test mode</button>
+  </div></section>
+  <script type="module" src="../../src/main.js"></script>
+  <script src="./scenario.js"></script>
+</body>
+</html>
