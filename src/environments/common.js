@@ -15,6 +15,7 @@ export class EnvironmentBase {
     this.fog = { color: 0xaaaaaa, near: 40, far: 400 };
     this.groundEmbeddable = true;
     this.spawnAnchors = null;
+    this.exposure = 1;
     this.reducedIntensity = false;
     this.reducedParticles = false;
     this.quality = 2;
@@ -83,11 +84,13 @@ export function makeSky({ top = '#4d74b0', horizon = '#d8c9a8', bottom = '#7c7a7
         col = mix(col, uSunColor, smoothstep(uSunSize, uSunSize + 0.0008, d));
         col += vec3(0.55, 0.6, 0.75) * uFlash;
         gl_FragColor = vec4(col, 1.0);
+        #include <colorspace_fragment>
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 16), mat);
   mesh.frustumCulled = false;
   mesh.renderOrder = -10;
+  mesh.name = 'sky';
   return mesh;
 }
 

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { EnvironmentBase, makeSky, addLights, mergeColored, mat4, instanced, makeCloth, makeCrowd, makeSmokeColumn } from './common.js';
 import { stoneBlocks, paving, grass, dirt, woodPlanks, roofTiles, clothBanner, repeated, smokeSprite, flameSprite, rng } from './textures.js';
+import { loadTexture, ASSETS } from '../render/AssetLoader.js';
 
 const WALL_HALF = 14;
 const GROUND = -10;
@@ -16,8 +17,11 @@ export function buildCastle() {
   env._smokeTex = smokeSprite();
   const R = rng(1234);
 
-  env.add(makeSky({ top: '#5f83b8', horizon: '#ecd7b2', bottom: '#9a8f78', sunDir: [0.45, 0.35, 0.82], sunColor: '#fff0cf', glow: 0.45 }));
-  addLights(env, { sky: 0xd6e2ff, ground: 0x6b5a44, hemi: 1.9, sun: 0xffe7c2, sunIntensity: 2.6, sunPos: [10, 14, 18] });
+  // One key light: low sun (25 degrees) behind the player's right shoulder; sky and shadows agree with it.
+  const SUN = [12, 10, 18];
+  env.exposure = 1.0;
+  env.add(makeSky({ top: '#5f83b8', horizon: '#ecd7b2', bottom: '#9a8f78', sunDir: SUN, sunColor: '#fff0cf', glow: 0.45 }));
+  addLights(env, { sky: 0xd6e2ff, ground: 0x6b5a44, hemi: 1.9, sun: 0xffe7c2, sunIntensity: 2.8, sunPos: SUN });
 
   // --- The wall ---------------------------------------------------------
   const stone = stoneBlocks(3, '#9a9284');
@@ -75,13 +79,23 @@ export function buildCastle() {
     ext.position.set(tx + s * 18, GROUND + 5.5, 6); ext.rotation.y = s * 0.45; env.add(ext);
   }
 
-  // Hanging banners on the outer wall face
-  for (const x of [-9.5, -5, 5, 9.5]) {
-    const b = makeCloth(1.3, 3.4, new THREE.MeshLambertMaterial({ map: clothBanner(x, '#7a1a1a', '#d9b13b', 'chevron'), side: THREE.DoubleSide }), 'banner', 4, 10);
-    b.mesh.position.set(x, -0.6, -2.17);
-    b.mesh.rotation.y = Math.PI;
+  // Hanging banners (T-18): four on the outer wall face, one on each tower facing the walk.
+  // Each starts with the procedural cloth and switches to the artwork once it has loaded.
+  const bannerMats = [];
+  const hang = (x, y, z, ry, w, h) => {
+    const mat = new THREE.MeshLambertMaterial({ map: clothBanner(x, '#7a1a1a', '#d9b13b', 'chevron'), side: THREE.DoubleSide, alphaTest: 0.5 });
+    const b = makeCloth(w, h, mat, 'banner', 4, 12);
+    b.mesh.position.set(x, y, z);
+    b.mesh.rotation.y = ry;
     env.add(b.mesh); env.onUpdate(b.update);
-  }
+    bannerMats.push(b.mesh);
+  };
+  for (const x of [-9.5, -5, 5, 9.5]) hang(x, -1.0, -2.17, Math.PI, 1.4, 3.0);
+  for (const s of [-1, 1]) hang(s * (WALL_HALF + 2.6 - 3.32), 1.4, 0.3, -s * Math.PI / 2, 1.4, 3.0);
+  loadTexture(ASSETS.bannerCrown).then((tex) => {
+    if (!tex) return;
+    for (const m of bannerMats) { m.material.map = tex; m.material.needsUpdate = true; }
+  });
 
   // Braziers on the walk (beside and behind the player – clear of the play area)
   const flame = flameSprite();

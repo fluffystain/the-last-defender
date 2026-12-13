@@ -90,7 +90,9 @@ export class Color {
   constructor() { this.r = 1; this.g = 1; this.b = 1; }
   set() { return this; } setHex() { return this; } offsetHSL() { return this; } getHexString() { return 'ffffff'; }
 }
-export class Sphere { constructor() { this.center = new Vector3(); this.radius = 1; } }
+export class Sphere { constructor() { this.center = new Vector3(); this.radius = 1; } copy() { return this; } applyMatrix4() { return this; } }
+export class TextureLoader { loadAsync() { return Promise.resolve(mockable({ repeat: new Vector2(), offset: new Vector2(), userData: {}, clone() { return this; } })); } }
+export class PMREMGenerator { constructor() { return mockable(this); } fromScene() { return mockable({ texture: {}, dispose() {} }); } }
 
 class Object3D {
   constructor(geometry, material) {
@@ -146,11 +148,11 @@ export class Raycaster { set() {} setFromCamera() {} intersectObject() { return 
 
 const MOCKS = ['BoxGeometry', 'BufferAttribute', 'BufferGeometry', 'CanvasTexture', 'CatmullRomCurve3', 'CircleGeometry', 'ConeGeometry',
   'CylinderGeometry', 'DodecahedronGeometry', 'ExtrudeGeometry', 'Float32BufferAttribute', 'Fog', 'IcosahedronGeometry', 'LatheGeometry',
-  'LineBasicMaterial', 'MeshBasicMaterial', 'MeshLambertMaterial', 'MeshPhongMaterial', 'Path', 'PlaneGeometry', 'PointsMaterial',
+  'LineBasicMaterial', 'MeshBasicMaterial', 'MeshStandardMaterial', 'MeshLambertMaterial', 'MeshPhongMaterial', 'Path', 'PlaneGeometry', 'PointsMaterial',
   'ShaderMaterial', 'Shape', 'ShapeGeometry', 'SphereGeometry', 'SpriteMaterial', 'TorusGeometry', 'TubeGeometry'];
 const mockClass = () => class { constructor(...args) { this.args = args; return mockable(this); } };
 export const { BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, ConeGeometry, CylinderGeometry,
-  DodecahedronGeometry, ExtrudeGeometry, Float32BufferAttribute, Fog, IcosahedronGeometry, LatheGeometry, LineBasicMaterial, MeshBasicMaterial,
+  DodecahedronGeometry, ExtrudeGeometry, Float32BufferAttribute, Fog, IcosahedronGeometry, LatheGeometry, LineBasicMaterial, MeshBasicMaterial, MeshStandardMaterial,
   MeshLambertMaterial, MeshPhongMaterial, Path, PlaneGeometry, PointsMaterial, ShaderMaterial, Shape, ShapeGeometry, SphereGeometry,
   SpriteMaterial, TorusGeometry, TubeGeometry } = Object.fromEntries(MOCKS.map((n) => [n, mockClass()]));
 
@@ -159,4 +161,5 @@ export const MathUtils = {
   lerp: (a, b, t) => a + (b - a) * t,
   degToRad: (d) => (d * Math.PI) / 180,
 };
+export const ACESFilmicToneMapping = 4, PCFSoftShadowMap = 2, ClampToEdgeWrapping = 1001;
 export const AdditiveBlending = 2, NormalBlending = 1, BackSide = 1, DoubleSide = 2, DynamicDrawUsage = 35048, RepeatWrapping = 1000, SRGBColorSpace = 'srgb';

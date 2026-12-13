@@ -14,6 +14,7 @@ import {
 import { resolveShieldImpact, makeShieldOutcome, resolveWeaponImpact, makeWeaponOutcome } from '../physics/resolve.js';
 import { STATE, createLifecycle, activate, markDamaged, markDefended, markMissed, release } from './lifecycle.js';
 import { createProjectileMesh, disposeProjectileAssets } from './models.js';
+import { upgradeToPBR } from '../render/materials.js';
 
 const Z_AXIS = new THREE.Vector3(0, 0, 1);
 
@@ -61,7 +62,12 @@ export class ProjectileManager {
 
   setLevel(level, { highContrast = false } = {}) {
     this.clearAll();
-    for (const pool of this.pools.values()) for (const p of pool.items) p.mesh.removeFromParent();
+    const upgraded = new Set();
+    for (const pool of this.pools.values()) for (const p of pool.items) {
+      p.mesh.traverse((o) => { if (o.isMesh && o.material?.userData?.upgradedFrom) upgraded.add(o.material); });
+      p.mesh.removeFromParent();
+    }
+    for (const m of upgraded) m.dispose(); // PBR copies made for the previous level
     this.pools.clear();
     disposeProjectileAssets();
     this.level = level;
@@ -75,6 +81,8 @@ export class ProjectileManager {
 
   _make(type, idx, highContrast) {
     const mesh = createProjectileMesh(type, idx, highContrast);
+    if (!highContrast) upgradeToPBR(mesh);
+    mesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     mesh.visible = false;
     this.scene.add(mesh);
     return {

@@ -43,6 +43,7 @@ function vehicle(kind) {
 export function buildRiot() {
   const env = new EnvironmentBase('riot');
   env.fog = { color: 0x262b36, near: 22, far: 150 };
+  env.exposure = 1.15;
   const R = rng(4321);
 
   env.add(makeSky({ top: '#0d1424', horizon: '#c0704a', bottom: '#1a1a1e', sunDir: [0, -0.2, -1], sunColor: '#ffb070', glow: 0.25, sunSize: 0.9999 }));

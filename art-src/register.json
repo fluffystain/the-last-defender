@@ -89,6 +89,58 @@
       "role": "prototype albedo",
       "status": "prototype - reference only",
       "approved": false
+    },
+    {
+      "id": "T-23",
+      "file": "art-src/castle/T-23/T-23_shield_heater_face_albedo_source.png",
+      "size_px": [
+        1095,
+        1437
+      ],
+      "sha256": "824d53592650903966bc2e1f0ea22d1551d59031acf6c8b34c1825f7c310609c",
+      "bytes": 2484272,
+      "origin": "ChatGPT (standalone artwork)",
+      "licence": "Owned by project (AI-generated for The Last Defender)",
+      "role": "heater shield face decal",
+      "runtime": {
+        "file": "assets/castle/tex/T-23_shield_heater_face_albedo.png",
+        "size_px": [
+          928,
+          1376
+        ],
+        "sha256": "dfee2ea443e0615cdfe1e10f429667ae544976a2b40ea23aabd60cd5febf8476",
+        "bytes": 2277642,
+        "format": "PNG (KTX2 conversion in pipeline stage)"
+      },
+      "processing": "tools/assets/process_decal.py: interior alpha filled, edge bleed, cropped, outline traced",
+      "status": "integrated on graphics-overhaul - awaiting visual approval",
+      "approved": false
+    },
+    {
+      "id": "T-18",
+      "file": "art-src/castle/T-18/T-18_banner_crown_albedo_source.png",
+      "size_px": [
+        887,
+        1774
+      ],
+      "sha256": "a0de01b693136c35567e033a162b5efcba625589823977d413774ecd5889e90f",
+      "bytes": 3270138,
+      "origin": "ChatGPT (standalone artwork)",
+      "licence": "Owned by project (AI-generated for The Last Defender)",
+      "role": "castle banner",
+      "runtime": {
+        "file": "assets/castle/tex/T-18_banner_crown_albedo.png",
+        "size_px": [
+          804,
+          1716
+        ],
+        "sha256": "54478f4d6584b346f0ca7c57dbe694baaf98f4334520e3d1214ef133e26e80fd",
+        "bytes": 2975020,
+        "format": "PNG (KTX2 conversion in pipeline stage)"
+      },
+      "processing": "tools/assets/process_decal.py: interior alpha filled, edge bleed, cropped, outline traced",
+      "status": "integrated on graphics-overhaul - awaiting visual approval",
+      "approved": false
     }
   ]
 }

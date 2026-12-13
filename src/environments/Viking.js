@@ -145,6 +145,7 @@ function longship({ len = L, width = W, shieldsPerSide = 13, sail = true, sailCo
 export function buildViking() {
   const env = new EnvironmentBase('viking');
   env.fog = { color: 0x56656f, near: 35, far: 320 };
+  env.exposure = 1.1;
   const R = rng(777);
 
   const sky = makeSky({ top: '#2b3846', horizon: '#8b98a0', bottom: '#3a4a52', sunDir: [-0.3, 0.25, 0.9], sunColor: '#d8e0e6', glow: 0.2, sunSize: 0.9999 });
@@ -189,6 +190,8 @@ export function buildViking() {
         c += vec3(0.5, 0.55, 0.65) * uFlash * 0.5;
         float f = smoothstep(uFogNear, uFogFar, vDist);
         gl_FragColor = vec4(mix(c, uFog, f), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }`,
   });
   const ocean = new THREE.Mesh(new THREE.PlaneGeometry(900, 900, 110, 110), oceanMat);
@@ -374,7 +377,7 @@ export function buildViking() {
     const f = flash > 0.6 ? 0.45 : flash > 0.3 ? 0.1 : flash > 0 ? 0.3 * flash : 0;
     sky.material.uniforms.uFlash.value = f;
     oceanMat.uniforms.uFlash.value = f;
-    hemi.intensity = hemiBase + f * 1.5;
+    hemi.intensity = hemiBase * (env.hemiScale ?? 1) + f * 1.5;
   });
 
   const deckZ = L * 0.45;

@@ -10,6 +10,7 @@ import { handRoles } from '../core/Settings.js';
 import { makeFrame, copyFrame } from '../physics/collision.js';
 import { createWeapon, createShield, disposeObject } from './models.js';
 import { splatTexture } from '../environments/textures.js';
+import { upgradeToPBR } from '../render/materials.js';
 
 const MAX_SPLATS = 6;
 
@@ -75,6 +76,9 @@ export class Equipment {
       s.face.add(m);
       this.splats.push(m);
     }
+    upgradeToPBR(this.weapon.root);
+    upgradeToPBR(this.shield.root);
+    for (const r of [this.weapon.root, this.shield.root]) r.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     this._buildDebug();
     this.setHandedness(settings.handedness);
   }

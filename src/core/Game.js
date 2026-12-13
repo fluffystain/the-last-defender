@@ -20,6 +20,7 @@ import { Particles } from '../effects/Particles.js';
 import { ProjectileManager } from '../projectiles/ProjectileManager.js';
 import { Spawner } from '../projectiles/Spawner.js';
 import { buildEnvironment } from '../environments/index.js';
+import { upgradeToPBR, setupShadows } from '../render/materials.js';
 import { Panel } from '../ui/Panel.js';
 import { Menus, fmtTime } from '../ui/Menus.js';
 import { HUD } from '../ui/HUD.js';
@@ -37,6 +38,13 @@ export class Game {
     renderer.xr.setReferenceSpaceType('local-floor');
     renderer.xr.setFoveation(0.5);
     if (renderer.xr.setFramebufferScaleFactor) renderer.xr.setFramebufferScaleFactor(1.0);
+    // Lighting stage: filmic tone mapping and one soft sun shadow around the player.
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this._pmrem = new THREE.PMREMGenerator(renderer);
+    this._envRT = null;
     container.appendChild(renderer.domElement);
     this.renderer = renderer;
 
@@ -90,6 +98,10 @@ export class Game {
     this.safetyAccepted = false;
     this.vrSafetyAccepted = false;
     this.quality = 2;
+    // ?quality=0|1|2 locks the graphics tier (testing and benchmarking); otherwise it adapts.
+    const q = new URLSearchParams(location.search).get('quality');
+    this.qualityLocked = q !== null && ['0', '1', '2'].includes(q);
+    if (this.qualityLocked) this.quality = Number(q);
     this._perf = { acc: 0, frames: 0, goodTime: 0, fps: 0 };
     this._achievementsOut = [];
     this._lastRestraintToast = -99;
@@ -280,6 +292,9 @@ export class Game {
       const f = this.env.fog;
       this.scene.fog = new THREE.Fog(f.color, f.near, f.far);
       this.scene.background = new THREE.Color(f.color);
+      upgradeToPBR(this.env.group);
+      setupShadows(this.env.group);
+      this._setupLighting();
       this.env.setQuality(this.quality);
       this.env.onThunder = () => this.audio.play('thunder', [-40, 60, -120], { volume: this.settings.reducedIntensity ? 0.4 : 0.8, ref: 60 });
       this._applyComfort();
@@ -293,6 +308,51 @@ export class Game {
     this.projectiles.setEnvironment(this.env);
     this.level = level;
     this.audio.setAmbience(level.ambience);
+  }
+
+  /** Sky-derived image-based lighting, exposure and the play-area sun shadow for the current level. */
+  _setupLighting() {
+    const env = this.env;
+    this.renderer.toneMappingExposure = env.exposure || 1;
+    // Image-based lighting rendered from the level's own sky, so ambient light matches it.
+    const sky = env.group.getObjectByName('sky');
+    if (sky) {
+      const tmp = new THREE.Scene();
+      const probe = new THREE.Mesh(sky.geometry, sky.material);
+      probe.scale.setScalar(0.05);
+      tmp.add(probe);
+      if (this._envRT) this._envRT.dispose();
+      this._envRT = this._pmrem.fromScene(tmp, 0.04, 0.1, 100);
+      this.scene.environment = this._envRT.texture;
+      if ('environmentIntensity' in this.scene) this.scene.environmentIntensity = 0.7;
+    }
+    env.hemiScale = 0.45; // the environment map now supplies most ambient light
+    if (env.hemi) env.hemi.intensity *= env.hemiScale;
+    const sun = env.sun;
+    if (sun) {
+      const dir = sun.position.clone().normalize();
+      sun.position.copy(dir.multiplyScalar(40)).add(new THREE.Vector3(0, 1, 0));
+      sun.target.position.set(0, 1, 0);
+      env.group.add(sun.target);
+      const cam = sun.shadow.camera;
+      cam.left = -7; cam.right = 7; cam.top = 7; cam.bottom = -7; cam.near = 5; cam.far = 90;
+      cam.updateProjectionMatrix();
+      sun.shadow.bias = -0.0004;
+      sun.shadow.normalBias = 0.03;
+      this._applyShadowQuality();
+    }
+  }
+
+  _applyShadowQuality() {
+    const sun = this.env?.sun;
+    if (!sun) return;
+    const on = this.quality > 0;
+    const size = this.isXR || this.quality < 2 ? 1024 : 2048;
+    if (sun.shadow.mapSize.x !== size) {
+      sun.shadow.mapSize.set(size, size);
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    }
+    sun.castShadow = on;
   }
 
   startLevel(id, { tutorial = false } = {}) {
@@ -650,6 +710,7 @@ export class Game {
     const avg = P.acc / P.frames;
     P.fps = 1 / avg;
     P.acc = 0; P.frames = 0;
+    if (this.qualityLocked) return;
     if (avg > PERFORMANCE.downgradeFrameTime && this.quality > 0) this._setQuality(this.quality - 1);
     else if (avg < PERFORMANCE.upgradeFrameTime && this.quality < 2) {
       P.goodTime += PERFORMANCE.sampleSeconds;
@@ -661,6 +722,7 @@ export class Game {
     this.quality = q;
     this._applyComfort();
     if (this.env) this.env.setQuality(q);
+    this._applyShadowQuality();
     this.renderer.xr.setFoveation(q === 2 ? 0.5 : 1.0);
     if (this.isXR) this.xr.setTargetFrameRate(q === 2 ? 90 : 72);
     else this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q === 2 ? 1.5 : 1));

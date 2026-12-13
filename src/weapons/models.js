@@ -4,6 +4,8 @@
  */
 import * as THREE from 'three';
 import { heraldicShield, vikingShieldFace, woodPlanks, repeated, labelTexture } from '../environments/textures.js';
+import { HEATER_OUTLINE } from '../render/data/heaterOutline.js';
+import { loadTexture, ASSETS } from '../render/AssetLoader.js';
 
 const steel = () => new THREE.MeshPhongMaterial({ color: 0xc9ced6, specular: 0xffffff, shininess: 90 });
 const darkSteel = () => new THREE.MeshPhongMaterial({ color: 0x6d7178, specular: 0xaaaaaa, shininess: 60 });
@@ -93,23 +95,36 @@ export function createShield(kind, def, scale, grip) {
   inner.add(handle);
 
   if (kind === 'heater') {
-    const W = def.halfW * 2, top = def.halfH, bottom = -def.halfH - 0.02;
+    // Outline traced from the T-23 artwork, fitted to the gameplay collision box
+    // (width 2 x halfW, from +halfH down to -halfH - 0.02). Collision is unchanged.
+    const W = def.halfW * 2, top = def.halfH, bottom = -def.halfH - 0.02, H = top - bottom;
     const s = new THREE.Shape();
-    s.moveTo(-W / 2, top); s.lineTo(W / 2, top); s.lineTo(W / 2, 0.02);
-    s.quadraticCurveTo(W / 2, bottom * 0.55, 0, bottom);
-    s.quadraticCurveTo(-W / 2, bottom * 0.55, -W / 2, 0.02); s.closePath();
+    HEATER_OUTLINE.forEach(([u, v], i) => {
+      const x = (u - 0.5) * W, y = bottom + v * H;
+      if (i === 0) s.moveTo(x, y); else s.lineTo(x, y);
+    });
+    s.closePath();
     const depth = 0.028;
-    const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 1, curveSegments: 10 });
-    const H = top - bottom;
-    const tex = repeated(heraldicShield(), 1 / W, 1 / H);
-    tex.offset.set(0.5, -bottom / H);
-    const mesh = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({ map: tex }), new THREE.MeshPhongMaterial({ color: 0x8d8f94, specular: 0xdddddd, shininess: 60 })]);
+    const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2, curveSegments: 4 });
+    // The front cap faces -Z, so seen from the front local +X is on the viewer's left:
+    // mirror U so the painting reads the right way round, and map it to the outline's box.
+    const procedural = repeated(heraldicShield(), -1 / W, 1 / H);
+    procedural.offset.set(0.5, -bottom / H);
+    const faceMat = new THREE.MeshLambertMaterial({ map: procedural });
+    const mesh = new THREE.Mesh(geo, [faceMat, new THREE.MeshPhongMaterial({ color: 0x8d8f94, specular: 0xdddddd, shininess: 60 })]);
     inner.add(mesh);
-    const boss = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), steel());
-    boss.rotation.x = -Math.PI / 2;
-    boss.scale.y = 0.5;
-    boss.position.set(0, 0.06, -0.004);
-    inner.add(boss);
+    loadTexture(ASSETS.shieldHeaterFace).then((tex) => {
+      if (!tex) return; // keep the procedural face
+      const t = tex.clone();
+      t.repeat.set(-1 / W, 1 / H);
+      t.offset.set(0.5, -bottom / H);
+      t.needsUpdate = true;
+      t.userData.owned = true;
+      const m = mesh.material[0];
+      if (m.map && m.map.userData?.owned) m.map.dispose();
+      m.map = t;
+      m.needsUpdate = true;
+    });
     const back = new THREE.Mesh(new THREE.ShapeGeometry(s), woodMat());
     back.position.z = depth + 0.007; inner.add(back);
   } else if (kind === 'riot') {

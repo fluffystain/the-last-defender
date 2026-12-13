@@ -26,6 +26,10 @@ export function checkPaths(root) {
       if (!spec.startsWith('.')) { problems.push(`${file}: bare import ${spec} is not in the import map`); continue; }
       if (!existsSync(resolve(dirname(file), spec))) problems.push(`${file}: missing import ${spec}`);
     }
+    // Runtime art named in code (loaded relative to the page) must ship with the site.
+    for (const m of code.matchAll(/['"`](assets\/[^'"`]+\.(?:png|jpg|ktx2|glb|hdr|webp))['"`]/g)) {
+      if (!existsSync(join(root, m[1]))) problems.push(`${file}: missing runtime asset ${m[1]}`);
+    }
   }
   return problems;
 }
