@@ -2,9 +2,11 @@ name: Deploy to GitHub Pages
 
 # Publishes main at the site root and the graphics-overhaul branch at /preview/,
 # so each overhaul build can be tested in the headset before it reaches main.
+# Only main deploys (repository protection rule). To refresh /preview/ after
+# pushing to graphics-overhaul, run this workflow manually from the Actions tab.
 on:
   push:
-    branches: [main, graphics-overhaul]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
