@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
+# Publishes main at the site root and the graphics-overhaul branch at /preview/,
+# so each overhaul build can be tested in the headset before it reaches main.
 on:
   push:
-    branches: [main]
+    branches: [main, graphics-overhaul]
   workflow_dispatch:
 
 permissions:
@@ -18,25 +20,43 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+
+      - name: Check out graphics-overhaul (preview)
+        id: preview
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: graphics-overhaul
+          path: preview
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      # The unit tests need no dependencies.
-      - name: Run tests
+      - name: Run tests (main)
+        working-directory: main
         run: node --test tests/*.test.js
 
-      # The game runs directly from source (Three.js comes from a pinned CDN via the
-      # import map in index.html), so the published site is a plain copy of the files.
+      - name: Run tests (preview)
+        if: steps.preview.outcome == 'success'
+        working-directory: preview
+        run: node --test tests/*.test.js
+
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp -r index.html src assets .nojekyll _site/
-
-      - name: Check every relative asset path exists
-        run: node tests/check-paths.mjs _site
+          cp -r main/index.html main/src main/assets main/.nojekyll _site/
+          node main/tests/check-paths.mjs _site
+          if [ -d preview/src ]; then
+            mkdir -p _site/preview
+            cp -r preview/index.html preview/src preview/assets _site/preview/
+            node preview/tests/check-paths.mjs _site/preview
+          fi
 
       - uses: actions/configure-pages@v5
 

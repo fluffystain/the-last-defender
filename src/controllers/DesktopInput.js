@@ -93,7 +93,7 @@ export class DesktopInput {
     const side = dominant === 'left' ? -1 : 1;
     const wTarget = raised ? this._v.set(side * 0.32, -0.38, -0.3) : this._v.set(mx * 0.45, my * 0.35 - 0.12, -0.45);
     this._wPos.lerp(wTarget, 1 - Math.exp(-dt * 30));
-    const sTarget = raised ? this._v2.set(mx * 0.45, my * 0.35 - 0.05, -0.42) : this._v2.set(-side * 0.26, -0.25, -0.4);
+    const sTarget = raised ? this._v2.set(mx * 0.45, my * 0.35 - 0.05, -0.42) : this._v2.set(-side * 0.42, -0.5, -0.45); // resting low and to the side, clear of the view
     this._sPos.lerp(sTarget, 1 - Math.exp(-dt * 22));
 
     const weapon = grips[dominant === 'left' ? 'left' : 'right'];
@@ -104,7 +104,7 @@ export class DesktopInput {
     this._e.set(1.15, 0, -mx * 0.6, 'XYZ');
     weapon.quaternion.copy(cam.quaternion).multiply(this._q.setFromEuler(this._e));
     shield.position.copy(this._sPos).applyMatrix4(cam.matrixWorld);
-    this._e.set(raised ? 0 : 0.15, raised ? -mx * 0.3 : side * 0.35, 0, 'XYZ');
+    this._e.set(raised ? 0 : 0.5, raised ? -mx * 0.3 : side * 0.6, 0, 'XYZ');
     shield.quaternion.copy(cam.quaternion).multiply(this._q.setFromEuler(this._e));
     weapon.updateMatrixWorld(true);
     shield.updateMatrixWorld(true);
