@@ -1,0 +1,56 @@
+[
+  {
+    "filename": "T-01_stone_wall_albedo.png",
+    "size": [
+      252,
+      250
+    ],
+    "mode": "RGB",
+    "status": "prototype crop; not production validated"
+  },
+  {
+    "filename": "T-02_stone_paving_albedo.png",
+    "size": [
+      262,
+      252
+    ],
+    "mode": "RGB",
+    "status": "prototype crop; not production validated"
+  },
+  {
+    "filename": "M-04_shield_heater_ref.png",
+    "size": [
+      548,
+      203
+    ],
+    "mode": "RGB",
+    "status": "prototype crop; not production validated"
+  },
+  {
+    "filename": "M-01_weapon_sword_ref.png",
+    "size": [
+      437,
+      219
+    ],
+    "mode": "RGB",
+    "status": "prototype crop; not production validated"
+  },
+  {
+    "filename": "M-40_wall_kit_ref.png",
+    "size": [
+      461,
+      222
+    ],
+    "mode": "RGB",
+    "status": "prototype crop; not production validated"
+  },
+  {
+    "filename": "M-41_tower_ref.png",
+    "size": [
+      442,
+      215
+    ],
+    "mode": "RGB",
+    "status": "prototype crop; not production validated"
+  }
+]

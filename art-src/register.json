@@ -1,0 +1,94 @@
+{
+  "assets": [
+    {
+      "id": "M-01",
+      "file": "art-src/castle/prototype-pack-01/M-01_weapon_sword_ref.png",
+      "size_px": [
+        437,
+        219
+      ],
+      "sha256": "dbcf70fca0405a1174a878602b74fe2f806077552017f9e50e0ac77b2541edc4",
+      "bytes": 135083,
+      "origin": "ChatGPT (generated concept board crop)",
+      "licence": "Owned by project (AI-generated for The Last Defender)",
+      "role": "reference",
+      "status": "prototype - reference only",
+      "approved": false
+    },
+    {
+      "id": "M-04",
+      "file": "art-src/castle/prototype-pack-01/M-04_shield_heater_ref.png",
+      "size_px": [
+        548,
+        203
+      ],
+      "sha256": "96d36609629fb561f4ecfecdc3d9423f3ba3d648449e7adfbe22f6e742be9f41",
+      "bytes": 200042,
+      "origin": "ChatGPT (generated concept board crop)",
+      "licence": "Owned by project (AI-generated for The Last Defender)",
+      "role": "reference",
+      "status": "prototype - reference only",
+      "approved": false
+    },
+    {
+      "id": "M-40",
+      "file": "art-src/castle/prototype-pack-01/M-40_wall_kit_ref.png",
+      "size_px": [
+        461,
+        222
+      ],
+      "sha256": "7c380252eca68b8c38a6779c48938d8134f0625ab357a029278a51ea106d7d09",
+      "bytes": 189099,
+      "origin": "ChatGPT (generated concept board crop)",
+      "licence": "Owned by project (AI-generated for The Last Defender)",
+      "role": "reference",
+      "status": "prototype - reference only",
+      "approved": false
+    },
+    {
+      "id": "M-41",
+      "file": "art-src/castle/prototype-pack-01/M-41_tower_ref.png",
+      "size_px": [
+        442,
+        215
+      ],
+      "sha256": "4eaf69cbd98e0c9b5143717b175ff774d1d7044a64b51dc899e76c85fc0b0cbb",
+      "bytes": 177839,
+      "origin": "ChatGPT (generated concept board crop)",
+      "licence": "Owned by project (AI-generated for The Last Defender)",
+      "role": "reference",
+      "status": "prototype - reference only",
+      "approved": false
+    },
+    {
+      "id": "T-01",
+      "file": "art-src/castle/prototype-pack-01/T-01_stone_wall_albedo.png",
+      "size_px": [
+        252,
+        250
+      ],
+      "sha256": "d2009265fc3e603e197aaded80cd5e735b49dcf014caf50aa30f3d9ffc52b4e6",
+      "bytes": 144853,
+      "origin": "ChatGPT (generated concept board crop)",
+      "licence": "Owned by project (AI-generated for The Last Defender)",
+      "role": "prototype albedo",
+      "status": "prototype - reference only",
+      "approved": false
+    },
+    {
+      "id": "T-02",
+      "file": "art-src/castle/prototype-pack-01/T-02_stone_paving_albedo.png",
+      "size_px": [
+        262,
+        252
+      ],
+      "sha256": "0262e0a851d7d1a066e928e1e435e5ad2351be592df11d14a76f286d2b5c6dcc",
+      "bytes": 148156,
+      "origin": "ChatGPT (generated concept board crop)",
+      "licence": "Owned by project (AI-generated for The Last Defender)",
+      "role": "prototype albedo",
+      "status": "prototype - reference only",
+      "approved": false
+    }
+  ]
+}
