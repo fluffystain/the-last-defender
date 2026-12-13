@@ -4,3 +4,4 @@ _site/
 .DS_Store
 *.log
 tests/smoke/screenshots/
+.cache/

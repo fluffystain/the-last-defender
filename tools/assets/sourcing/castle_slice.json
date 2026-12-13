@@ -1,0 +1,19 @@
+{
+  "description": "Castle vertical slice: Poly Haven candidates. Set \"approved\" to an asset id to download it.",
+  "slots": [
+    { "id": "T-01", "level": "castle", "type": "textures", "query": "medieval castle stone wall limestone blocks", "candidates": 6,
+      "resolution": "2k", "maps": ["albedo", "normal", "roughness", "ao", "displacement", "arm"],
+      "colour_reference": "art-src/castle/prototype-pack-01/T-01_stone_wall_albedo.png", "approved": null },
+    { "id": "T-02", "level": "castle", "type": "textures", "query": "worn stone floor flagstones paving", "candidates": 6,
+      "resolution": "1k", "maps": ["albedo", "normal", "roughness", "ao", "displacement", "arm"],
+      "colour_reference": "art-src/castle/prototype-pack-01/T-02_stone_paving_albedo.png", "approved": null },
+    { "id": "T-08", "level": "castle", "type": "textures", "query": "grass and dirt ground meadow", "candidates": 6,
+      "resolution": "2k", "maps": ["albedo", "normal", "roughness", "ao"], "approved": null },
+    { "id": "T-26", "level": "common", "type": "textures", "query": "worn steel metal", "candidates": 6,
+      "resolution": "1k", "maps": ["albedo", "normal", "roughness", "metalness", "arm"], "approved": null },
+    { "id": "T-27", "level": "common", "type": "textures", "query": "brown leather", "candidates": 6,
+      "resolution": "1k", "maps": ["albedo", "normal", "roughness", "ao"], "approved": null },
+    { "id": "E-01", "level": "castle", "type": "hdris", "query": "late afternoon sun partly cloudy countryside", "candidates": 6,
+      "resolution": "2k", "approved": null }
+  ]
+}
